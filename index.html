@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORM BANDING • FIXKPACA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#dc2626',
+                        dark: '#1a1a1a',
+                        secondary: '#fef2f2',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .shadow-glow { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+            .input-focus { @apply focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-dark to-gray-800 min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-glow overflow-hidden transform transition-all hover:scale-[1.01] duration-300">
+        
+        <div class="bg-primary text-white py-5 px-6 text-center">
+            <i class="fa fa-shield-alt text-3xl mb-2"></i>
+            <h1 class="text-xl font-bold tracking-wider">FIXKPACA SYSTEM</h1>
+            <p class="text-red-100 text-sm">Halaman Akses Banding Resmi</p>
+        </div>
+
+        <div class="p-6">
+            <form id="formBanding" class="space-y-5">
+                
+                <!-- 🔑 KEY / SANDI (Sesuai API_CONFIG.key) -->
+                <div class="space-y-2">
+                    <label for="key" class="block text-gray-700 font-semibold flex items-center gap-2">
+                        <i class="fa fa-key text-primary"></i>
+                        KEY / SANDI AKSES
+                    </label>
+                    <input 
+                        type="text" 
+                        id="key" 
+                        name="key" 
+                        value="kpaca001" 
+                        placeholder="Masukkan sandi web disini..." 
+                        required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 input-focus transition-all"
+                    >
+                    <p class="text-xs text-gray-500">*Wajib sama persis: beckk001</p>
+                </div>
+
+                <!-- 📧 EMAIL DARI BOT -->
+                <div class="space-y-2">
+                    <label for="userEmail" class="block text-gray-700 font-semibold flex items-center gap-2">
+                        <i class="fa fa-envelope text-primary"></i>
+                        EMAIL AKUN BOT
+                    </label>
+                    <input 
+                        type="email" 
+                        id="userEmail" 
+                        name="userEmail" 
+                        value="akun.email" 
+                        placeholder="Email akun terdaftar..." 
+                        required
+                        readonly
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-200 cursor-not-allowed text-gray-700"
+                    >
+                    <p class="text-xs text-gray-500">*Otomatis dari sistem bot</p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 px-4 rounded-lg transition-all transform hover:translate-y-[-1px] active:translate-y-0 shadow-lg hover:shadow-primary/30"
+                >
+                    <i class="fa fa-paper-plane mr-2"></i>
+                    KIRIM KE SISTEM FIXKPACA
+                </button>
+
+                <div id="status" class="hidden mt-4 p-3 rounded-lg text-center font-medium"></div>
+
+            </form>
+
+            <!-- INFO KONFIGURASI (PERSIS CONTOH LU) -->
+            <div class="mt-5 p-3 bg-gray-50 rounded-lg border border-gray-200 text-xs text-gray-600">
+                <p class="font-semibold mb-1">🔧 API_CONFIG:</p>
+                <p>const API_CONFIG = {</p>
+                <p class="pl-2">url: 'https://fixkpaca.vercel.app/api/send-email',</p>
+                <p class="pl-2">key: 'kpaca001'</p>
+                <p>};</p>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 py-3 px-6 text-center text-xs text-gray-500 border-t">
+            © 2026 FixKpaca • Milik Pribadi
+        </div>
+    </div>
+
+    <script>
+        // ⚙️ KONFIGURASI PERSIS SEPERTI DI BOT LU (URL UDAH GANTI PUNYA LU)
+        const API_CONFIG = {
+            url: 'https://fixkpaca.vercel.app/api/send-email',
+            key: 'kpaca001'
+        };
+
+        const form = document.getElementById('formBanding');
+        const statusBox = document.getElementById('status');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const inputKey = document.getElementById('key').value.trim();
+            const inputEmail = document.getElementById('userEmail').value.trim();
+
+            // Cek apakah KEY (Sandi) benar
+            if(inputKey !== API_CONFIG.key) {
+                statusBox.className = 'mt-4 p-3 rounded-lg text-center font-medium bg-red-50 text-red-700 border border-red-200';
+                statusBox.innerHTML = '<i class="fa fa-times-circle mr-2"></i> KEY SALAH! Sandi tidak cocok.';
+                statusBox.classList.remove('hidden');
+                return;
+            }
+
+            // Proses kirim data ke API LU SENDIRI
+            statusBox.className = 'mt-4 p-3 rounded-lg text-center font-medium bg-blue-50 text-blue-700 border border-blue-200';
+            statusBox.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> Mengirim ke: ' + API_CONFIG.url;
+            statusBox.classList.remove('hidden');
+
+            try {
+                // 📤 FORMAT DATA: Cuma key & userEmail (numbers & note HAPUS)
+                const response = await fetch(API_CONFIG.url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        key: inputKey,
+                        userEmail: inputEmail
+                    })
+                });
+
+                const hasil = await response.json();
+
+                if(response.ok) {
+                    statusBox.className = 'mt-4 p-3 rounded-lg text-center font-medium bg-green-50 text-green-700 border border-green-200';
+                    statusBox.innerHTML = '<i class="fa fa-check-circle mr-2"></i> BERHASIL! Data masuk ke sistem FixKpaca.';
+                } else {
+                    statusBox.className = 'mt-4 p-3 rounded-lg text-center font-medium bg-red-50 text-red-700 border border-red-200';
+                    statusBox.innerHTML = '<i class="fa fa-exclamation-triangle mr-2"></i> GAGAL! Respon: ' + (hasil.message || response.statusText);
+                }
+
+            } catch (err) {
+                statusBox.className = 'mt-4 p-3 rounded-lg text-center font-medium bg-red-50 text-red-700 border border-red-200';
+                statusBox.innerHTML = '<i class="fa fa-ban mr-2"></i> GAGAL KONEKSI! Cek API lu aktif atau belum.';
+                console.error("Error:", err);
+            }
+        });
+    </script>
+
+</body>
+</html>
